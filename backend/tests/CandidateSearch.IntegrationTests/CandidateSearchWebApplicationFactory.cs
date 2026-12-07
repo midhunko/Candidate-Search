@@ -2,9 +2,9 @@ using Application.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 using Persistence;
 using Persistence.Seed;
 
@@ -21,8 +21,9 @@ public sealed class CandidateSearchWebApplicationFactory
     public const string TestAudience = "CandidateSearch.Client";
     public const string TestSigningKey = "integration-test-secret-signing-key-min-32-chars";
 
-    private const string TestConnectionString =
-        "Host=localhost;Port=5432;Database=candidate_search_test;Username=postgres;Password=postgres";
+    private static string TestConnectionString =>
+        Environment.GetEnvironmentVariable("CANDIDATE_SEARCH_TEST_CONNECTION")
+        ?? "Host=localhost;Port=5432;Database=candidate_search_test;Username=postgres;Password=postgres";
 
     public SqlCaptureLoggerProvider SqlCapture { get; } = new();
 
@@ -47,7 +48,35 @@ public sealed class CandidateSearchWebApplicationFactory
 
     public async Task InitializeAsync()
     {
+        await EnsureTestDatabaseExistsAsync();
         await ResetAndSeedDatabaseAsync();
+    }
+
+    private static async Task EnsureTestDatabaseExistsAsync()
+    {
+        var builder = new NpgsqlConnectionStringBuilder(TestConnectionString);
+        var databaseName = builder.Database;
+        if (string.IsNullOrWhiteSpace(databaseName))
+        {
+            return;
+        }
+
+        // Connect to the default "postgres" maintenance DB to create the test DB if missing.
+        builder.Database = "postgres";
+        await using var conn = new NpgsqlConnection(builder.ConnectionString);
+        await conn.OpenAsync();
+
+        await using var checkCmd = new NpgsqlCommand(
+            "SELECT 1 FROM pg_database WHERE datname = @name;", conn);
+        checkCmd.Parameters.AddWithValue("name", databaseName);
+
+        var exists = await checkCmd.ExecuteScalarAsync() is not null;
+        if (!exists)
+        {
+            var safeDbName = databaseName.Replace("\"", "\"\"");
+            await using var createCmd = new NpgsqlCommand($"CREATE DATABASE \"{safeDbName}\";", conn);
+            await createCmd.ExecuteNonQueryAsync();
+        }
     }
 
     public async Task ResetAndSeedDatabaseAsync()

@@ -1,0 +1,21 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=candidate_search;Username=postgres;Password=postgres"
+  },
+  "Jwt": {
+    "Issuer": "CandidateSearch.API",
+    "Audience": "CandidateSearch.Client",
+    "SigningKey": "REPLACE_WITH_AT_LEAST_32_CHAR_SECRET_KEY",
+    "ExpiresInSeconds": 3600
+  },
+  "SeedData": {
+    "Enabled": true
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning",
+      "Microsoft.EntityFrameworkCore.Database.Command": "Information"
+    }
+  }
+}

@@ -2,6 +2,44 @@
 
 Full-stack Candidate Search application built with **ASP.NET Core 8 Web API** (Clean Architecture + EF Core + PostgreSQL) and **React + TypeScript + Redux Toolkit / RTK Query + Material UI**.
 
+## Quick Start (After `git clone`)
+
+### Option 1: Guided One-Command Setup (Recommended)
+
+1. **Run the bootstrap script** (creates local config files with a random JWT key and restores .NET + npm dependencies):
+   - **Windows (PowerShell):**
+     ```powershell
+     .\setup.ps1
+     ```
+   - **macOS / Linux:**
+     ```bash
+     chmod +x setup.sh && ./setup.sh
+     ```
+2. **Start PostgreSQL 16:**
+   ```bash
+   docker compose up -d
+   ```
+   *(Or use a local PostgreSQL 16 instance on `localhost:5432` and create database `candidate_search`.)*
+3. **Run Backend & Frontend (two terminals):**
+   ```bash
+   # Terminal 1 — auto-applies EF Core migrations and seeds 35 candidates in Development
+   cd backend && dotnet run --project src/Presentation/CandidateSearch.API
+   ```
+   ```bash
+   # Terminal 2
+   cd frontend && npm run dev
+   ```
+4. Open **http://localhost:5173** and sign in with `tester@example.com` / `Password@123` (or `demo@example.com` / `Password@123`).
+
+### Option 2: Docker Compose Full-Stack (PostgreSQL + API)
+
+```bash
+docker compose --profile fullstack up -d --build
+cd frontend && npm ci && npm run dev
+```
+
+---
+
 ## Project Structure
 
 ```text
@@ -39,7 +77,7 @@ Committed `backend/src/Presentation/CandidateSearch.API/appsettings.json` contai
 
 ### 1. Backend Configuration
 
-Create `backend/src/Presentation/CandidateSearch.API/appsettings.Development.json` (already gitignored):
+Copy `backend/src/Presentation/CandidateSearch.API/appsettings.Development.json.example` to `appsettings.Development.json` (already gitignored, or run `.\setup.ps1` / `./setup.sh` to generate it automatically):
 
 ```json
 {
@@ -121,10 +159,9 @@ dotnet run --project src/Presentation/CandidateSearch.API
 
 ### 2. Run Backend Tests
 
-`dotnet test` executes both the **unit test suite** (11 tests) and the **PostgreSQL `WebApplicationFactory` integration suite** (10 tests against `candidate_search_test` on `localhost:5432`):
+`dotnet test` executes both the **unit test suite** (11 tests) and the **PostgreSQL `WebApplicationFactory` integration suite** (10 tests — auto-creates `candidate_search_test` on `localhost:5432` if missing; override via `CANDIDATE_SEARCH_TEST_CONNECTION`):
 
 ```bash
-createdb -h localhost -p 5432 -U postgres candidate_search_test
 cd backend
 dotnet test
 ```
