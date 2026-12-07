@@ -236,6 +236,7 @@ export function CandidateResultsTable({
             size="small"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            slotProps={{ select: { inputProps: { 'aria-label': 'Rows per page' } } }}
             sx={{ width: 80 }}
           >
             {PAGE_SIZE_OPTIONS.map((size) => (

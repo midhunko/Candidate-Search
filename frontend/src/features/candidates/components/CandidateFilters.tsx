@@ -17,6 +17,7 @@ import {
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import SearchIcon from '@mui/icons-material/Search';
 import { EDUCATION_OPTIONS, GENDER_OPTIONS } from '../../../config/constants';
+import { DEFAULT_CANDIDATE_FILTERS } from '../store/candidatesSlice';
 import type { CandidateFilterValues } from '../types/candidate.types';
 
 interface CandidateFiltersProps {
@@ -41,6 +42,13 @@ export function CandidateFilters({
     setValidationError(null);
   }, [appliedFilters]);
 
+  const updateDraft = (patch: Partial<CandidateFilterValues>) => {
+    setDraft((prev) => ({ ...prev, ...patch }));
+    if (validationError) {
+      setValidationError(null);
+    }
+  };
+
   const handleEducationToggle = (education: string) => {
     setDraft((prev) => {
       const exists = prev.education.includes(education);
@@ -51,6 +59,9 @@ export function CandidateFilters({
           : [...prev.education, education],
       };
     });
+    if (validationError) {
+      setValidationError(null);
+    }
   };
 
   const handleSubmit = (event: FormEvent) => {
@@ -58,6 +69,17 @@ export function CandidateFilters({
 
     const minAge = draft.minAge.trim() ? Number(draft.minAge) : null;
     const maxAge = draft.maxAge.trim() ? Number(draft.maxAge) : null;
+
+    if (minAge !== null && (minAge < 18 || minAge > 100)) {
+      setValidationError('Min Age must be between 18 and 100.');
+      return;
+    }
+
+    if (maxAge !== null && (maxAge < 18 || maxAge > 100)) {
+      setValidationError('Max Age must be between 18 and 100.');
+      return;
+    }
+
     if (minAge !== null && maxAge !== null && minAge > maxAge) {
       setValidationError('Min Age cannot be greater than Max Age.');
       return;
@@ -77,9 +99,15 @@ export function CandidateFilters({
     onSearch(draft);
   };
 
+  const handleResetClick = () => {
+    setDraft(DEFAULT_CANDIDATE_FILTERS);
+    setValidationError(null);
+    onReset();
+  };
+
   return (
     <Paper sx={{ p: { xs: 2, sm: 2.5 }, mb: 3 }} elevation={1}>
-      <Box component="form" onSubmit={handleSubmit}>
+      <Box component="form" onSubmit={handleSubmit} noValidate>
         <Typography variant="subtitle1" fontWeight={600} gutterBottom>
           Filter Candidates
         </Typography>
@@ -99,7 +127,7 @@ export function CandidateFilters({
               fullWidth
               slotProps={{ htmlInput: { min: 18, max: 100 } }}
               value={draft.minAge}
-              onChange={(e) => setDraft((prev) => ({ ...prev, minAge: e.target.value }))}
+              onChange={(e) => updateDraft({ minAge: e.target.value })}
             />
           </Grid>
 
@@ -111,7 +139,7 @@ export function CandidateFilters({
               fullWidth
               slotProps={{ htmlInput: { min: 18, max: 100 } }}
               value={draft.maxAge}
-              onChange={(e) => setDraft((prev) => ({ ...prev, maxAge: e.target.value }))}
+              onChange={(e) => updateDraft({ maxAge: e.target.value })}
             />
           </Grid>
 
@@ -122,7 +150,7 @@ export function CandidateFilters({
               size="small"
               fullWidth
               value={draft.gender}
-              onChange={(e) => setDraft((prev) => ({ ...prev, gender: e.target.value }))}
+              onChange={(e) => updateDraft({ gender: e.target.value })}
             >
               <MenuItem value="">All</MenuItem>
               {GENDER_OPTIONS.map((gender) => (
@@ -140,7 +168,7 @@ export function CandidateFilters({
               size="small"
               fullWidth
               value={draft.location}
-              onChange={(e) => setDraft((prev) => ({ ...prev, location: e.target.value }))}
+              onChange={(e) => updateDraft({ location: e.target.value })}
             />
           </Grid>
 
@@ -152,7 +180,7 @@ export function CandidateFilters({
               fullWidth
               slotProps={{ inputLabel: { shrink: true } }}
               value={draft.createdFrom}
-              onChange={(e) => setDraft((prev) => ({ ...prev, createdFrom: e.target.value }))}
+              onChange={(e) => updateDraft({ createdFrom: e.target.value })}
             />
           </Grid>
 
@@ -164,7 +192,7 @@ export function CandidateFilters({
               fullWidth
               slotProps={{ inputLabel: { shrink: true } }}
               value={draft.createdTo}
-              onChange={(e) => setDraft((prev) => ({ ...prev, createdTo: e.target.value }))}
+              onChange={(e) => updateDraft({ createdTo: e.target.value })}
             />
           </Grid>
 
@@ -176,7 +204,7 @@ export function CandidateFilters({
               fullWidth
               slotProps={{ inputLabel: { shrink: true } }}
               value={draft.lastLoginFrom}
-              onChange={(e) => setDraft((prev) => ({ ...prev, lastLoginFrom: e.target.value }))}
+              onChange={(e) => updateDraft({ lastLoginFrom: e.target.value })}
             />
           </Grid>
 
@@ -188,7 +216,7 @@ export function CandidateFilters({
               fullWidth
               slotProps={{ inputLabel: { shrink: true } }}
               value={draft.lastLoginTo}
-              onChange={(e) => setDraft((prev) => ({ ...prev, lastLoginTo: e.target.value }))}
+              onChange={(e) => updateDraft({ lastLoginTo: e.target.value })}
             />
           </Grid>
 
@@ -219,7 +247,7 @@ export function CandidateFilters({
             type="button"
             variant="outlined"
             startIcon={<RestartAltIcon />}
-            onClick={onReset}
+            onClick={handleResetClick}
             disabled={isLoading}
           >
             Reset

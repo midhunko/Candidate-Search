@@ -12,20 +12,17 @@ import {
   Typography,
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
-import { useDispatch } from 'react-redux';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../config/routes';
 import { getApiErrorMessage } from '../../../utils/errorParser';
 import { useLoginMutation } from '../api/authApi';
 import { loginSchema, type LoginFormValues } from '../schemas/auth.schemas';
-import { setToken } from '../store/authSlice';
 
 interface LocationState {
   registeredEmail?: string;
 }
 
 export function LoginForm() {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const state = location.state as LocationState | null;
@@ -47,8 +44,7 @@ export function LoginForm() {
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
-      const response = await login(values).unwrap();
-      dispatch(setToken(response.token));
+      await login(values).unwrap();
       navigate(ROUTES.CANDIDATES, { replace: true });
     } catch {
       // Handled reactively via RTK Query `error` state below.

@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { AppLayout } from '../../components/layouts/AppLayout';
+import { PAGE_SIZE_OPTIONS, SORT_FIELD_OPTIONS } from '../../config/constants';
 import { logout } from '../../features/auth';
 import {
   applyFilters,
@@ -21,12 +22,24 @@ import {
   type SortOrder,
 } from '../../features/candidates';
 import { baseApi } from '../../lib/baseApi';
+import { clearAuthToken } from '../../utils/tokenStorage';
+
+const ALLOWED_PAGE_SIZES = new Set<number>(PAGE_SIZE_OPTIONS);
+const ALLOWED_SORT_FIELDS = new Set<string>(SORT_FIELD_OPTIONS.map((o) => o.value));
 
 function parseParamsFromUrl(urlParams: URLSearchParams): CandidateSearchParams {
   const page = Math.max(1, Number(urlParams.get('page')) || 1);
-  const pageSize = Number(urlParams.get('pageSize')) || 20;
-  const sortBy = (urlParams.get('sortBy') as SortByField) || 'createdAt';
-  const sortOrder = (urlParams.get('sortOrder') as SortOrder) || 'desc';
+  const rawPageSize = Number(urlParams.get('pageSize'));
+  const pageSize = ALLOWED_PAGE_SIZES.has(rawPageSize) ? rawPageSize : 20;
+
+  const rawSortBy = urlParams.get('sortBy') || '';
+  const sortBy: SortByField = ALLOWED_SORT_FIELDS.has(rawSortBy)
+    ? (rawSortBy as SortByField)
+    : 'createdAt';
+
+  const rawSortOrder = urlParams.get('sortOrder');
+  const sortOrder: SortOrder = rawSortOrder === 'asc' || rawSortOrder === 'desc' ? rawSortOrder : 'desc';
+
   const rawEducation = urlParams.get('education') || '';
 
   return {
@@ -71,28 +84,32 @@ export function CandidateSearchPage() {
   const dispatch = useAppDispatch();
   const [urlParams, setUrlParams] = useSearchParams();
   const searchParams = useAppSelector(selectCandidateSearchParams);
-  const hasHydratedRef = useRef(false);
+  const [isHydrated, setIsHydrated] = useState(false);
 
-  // Hydrate Redux filter state from URL query string on initial page load.
+  // Hydrate Redux filter state from URL query string before running the first query
+  // so shared/bookmarked URLs are never overwritten by default state on mount.
   useEffect(() => {
-    if (!hasHydratedRef.current) {
-      hasHydratedRef.current = true;
-      if ([...urlParams.keys()].length > 0) {
-        dispatch(hydrateFromUrl(parseParamsFromUrl(urlParams)));
-      }
+    if ([...urlParams.keys()].length > 0) {
+      dispatch(hydrateFromUrl(parseParamsFromUrl(urlParams)));
     }
-  }, [dispatch, urlParams]);
+    setIsHydrated(true);
+    // Intentionally run once on mount to read initial URL query parameters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Keep the browser URL synchronized with applied filters, sorting, and pagination.
+  // Keep the browser URL synchronized once initial hydration is complete.
   useEffect(() => {
-    if (hasHydratedRef.current) {
+    if (isHydrated) {
       setUrlParams(writeParamsToUrl(searchParams), { replace: true });
     }
-  }, [searchParams, setUrlParams]);
+  }, [isHydrated, searchParams, setUrlParams]);
 
-  const { data, isLoading, isFetching, error, refetch } = useSearchCandidatesQuery(searchParams);
+  const { data, isLoading, isFetching, error, refetch } = useSearchCandidatesQuery(searchParams, {
+    skip: !isHydrated,
+  });
 
   const handleLogout = () => {
+    clearAuthToken();
     dispatch(logout());
     dispatch(baseApi.util.resetApiState());
   };

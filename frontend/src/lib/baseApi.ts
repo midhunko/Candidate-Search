@@ -5,13 +5,13 @@ import {
   type FetchArgs,
   type FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react';
-import { AUTH_TOKEN_STORAGE_KEY } from '../config/constants';
+import { clearAuthToken, getAuthToken } from '../utils/tokenStorage';
 import { env } from '../config/env';
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: env.apiBaseUrl,
   prepareHeaders: (headers) => {
-    const token = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+    const token = getAuthToken();
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);
     }
@@ -35,7 +35,7 @@ const baseQueryWithAuthHandling: BaseQueryFn<
   const isAuthEndpoint = requestUrl.startsWith('/api/auth/');
 
   if (result.error && result.error.status === 401 && !isAuthEndpoint) {
-    localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    clearAuthToken();
     // Dispatch by action type string so lib/ stays independent of features/auth/.
     api.dispatch({ type: 'auth/logout' });
     api.dispatch(baseApi.util.resetApiState());

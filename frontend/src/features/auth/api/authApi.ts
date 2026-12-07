@@ -1,4 +1,6 @@
 import { baseApi } from '../../../lib/baseApi';
+import { setAuthToken } from '../../../utils/tokenStorage';
+import { setToken } from '../store/authSlice';
 import type {
   LoginRequest,
   LoginResponse,
@@ -14,6 +16,11 @@ export const authApi = baseApi.injectEndpoints({
         method: 'POST',
         body: credentials,
       }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        const { data } = await queryFulfilled;
+        setAuthToken(data.token);
+        dispatch(setToken(data.token));
+      },
     }),
     register: builder.mutation<RegisterResponse, RegisterRequest>({
       query: (payload) => ({

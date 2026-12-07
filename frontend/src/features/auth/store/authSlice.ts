@@ -1,12 +1,12 @@
 import { createSelector, createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { AUTH_TOKEN_STORAGE_KEY } from '../../../config/constants';
+import { getAuthToken } from '../../../utils/tokenStorage';
 
 export interface AuthState {
   token: string | null;
 }
 
 const initialState: AuthState = {
-  token: localStorage.getItem(AUTH_TOKEN_STORAGE_KEY),
+  token: getAuthToken(),
 };
 
 const authSlice = createSlice({
@@ -15,11 +15,9 @@ const authSlice = createSlice({
   reducers: {
     setToken: (state, action: PayloadAction<string>) => {
       state.token = action.payload;
-      localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, action.payload);
     },
     logout: (state) => {
       state.token = null;
-      localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
     },
   },
 });
