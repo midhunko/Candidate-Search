@@ -74,9 +74,9 @@ export function RegisterForm() {
         p: 2,
       }}
     >
-      <Card sx={{ width: '100%', maxWidth: 520 }} elevation={3}>
-        <CardContent sx={{ p: 4 }}>
-          <Stack spacing={2.5} component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <Card sx={{ width: '100%', maxWidth: 500 }} elevation={3}>
+        <CardContent sx={{ p: 3 }}>
+          <Stack spacing={1.75} component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
             <Box>
               <Typography variant="h5" fontWeight={700} gutterBottom>
                 Create Candidate Account
@@ -93,6 +93,7 @@ export function RegisterForm() {
             <TextField
               label="Email *"
               type="email"
+              size="small"
               fullWidth
               error={Boolean(errors.email)}
               helperText={errors.email?.message}
@@ -102,6 +103,7 @@ export function RegisterForm() {
             <TextField
               label="Password *"
               type="password"
+              size="small"
               fullWidth
               error={Boolean(errors.password)}
               helperText={
@@ -111,10 +113,11 @@ export function RegisterForm() {
               {...register('password')}
             />
 
-            <Grid container spacing={2}>
+            <Grid container spacing={1.5}>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   label="Full Name"
+                  size="small"
                   fullWidth
                   error={Boolean(errors.name)}
                   helperText={errors.name?.message}
@@ -125,6 +128,7 @@ export function RegisterForm() {
                 <TextField
                   label="Age"
                   type="number"
+                  size="small"
                   fullWidth
                   error={Boolean(errors.age)}
                   helperText={errors.age?.message}
@@ -135,6 +139,7 @@ export function RegisterForm() {
                 <TextField
                   select
                   label="Gender"
+                  size="small"
                   fullWidth
                   defaultValue=""
                   {...register('gender')}
@@ -151,6 +156,7 @@ export function RegisterForm() {
                 <TextField
                   select
                   label="Education"
+                  size="small"
                   fullWidth
                   defaultValue=""
                   {...register('education')}
@@ -168,6 +174,7 @@ export function RegisterForm() {
             <TextField
               label="Location"
               placeholder="e.g., Kochi"
+              size="small"
               fullWidth
               error={Boolean(errors.location)}
               helperText={errors.location?.message}
@@ -177,7 +184,7 @@ export function RegisterForm() {
             <Button
               type="submit"
               variant="contained"
-              size="large"
+              size="medium"
               fullWidth
               disabled={isLoading}
             >

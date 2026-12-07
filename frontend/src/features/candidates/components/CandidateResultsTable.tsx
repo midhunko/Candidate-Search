@@ -149,9 +149,9 @@ export function CandidateResultsTable({
         </Box>
       ) : (
         <TableContainer>
-          <Table size="medium">
+          <Table size="small">
             <TableHead>
-              <TableRow sx={{ bgcolor: 'grey.50' }}>
+              <TableRow sx={{ bgcolor: 'grey.50', '& th': { whiteSpace: 'nowrap', py: 1.5 } }}>
                 <TableCell sx={{ fontWeight: 600 }}>Name</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>
                   <TableSortLabel
@@ -187,7 +187,11 @@ export function CandidateResultsTable({
             </TableHead>
             <TableBody>
               {items.map((candidate) => (
-                <TableRow key={candidate.id} hover>
+                <TableRow
+                  key={candidate.id}
+                  hover
+                  sx={{ '& td': { whiteSpace: 'nowrap', py: 1.25 } }}
+                >
                   <TableCell sx={{ fontWeight: 500 }}>{candidate.name}</TableCell>
                   <TableCell>{candidate.age ?? '—'}</TableCell>
                   <TableCell>{candidate.gender ?? '—'}</TableCell>
