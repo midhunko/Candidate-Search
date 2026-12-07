@@ -21,6 +21,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{A1149DF7
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CandidateSearch.UnitTests", "tests\CandidateSearch.UnitTests\CandidateSearch.UnitTests.csproj", "{CEA333B4-E800-4705-9F9D-B8D54BDA4D33}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CandidateSearch.IntegrationTests", "tests\CandidateSearch.IntegrationTests\CandidateSearch.IntegrationTests.csproj", "{AED06D5D-EC43-476B-B44F-0F150093498B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -54,6 +56,10 @@ Global
 		{CEA333B4-E800-4705-9F9D-B8D54BDA4D33}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CEA333B4-E800-4705-9F9D-B8D54BDA4D33}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CEA333B4-E800-4705-9F9D-B8D54BDA4D33}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AED06D5D-EC43-476B-B44F-0F150093498B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AED06D5D-EC43-476B-B44F-0F150093498B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AED06D5D-EC43-476B-B44F-0F150093498B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AED06D5D-EC43-476B-B44F-0F150093498B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{ED4C8C2F-83A4-4DDE-86E4-8D0DA99397BB} = {F0F8E4A7-B78F-4194-9BED-E84AEB64862E}
@@ -63,5 +69,6 @@ Global
 		{0D8FB202-9D51-4F1C-BDCA-8580B557012C} = {F0F8E4A7-B78F-4194-9BED-E84AEB64862E}
 		{AC6D8C4F-7A9E-422C-95E2-E35591108C4C} = {0D8FB202-9D51-4F1C-BDCA-8580B557012C}
 		{CEA333B4-E800-4705-9F9D-B8D54BDA4D33} = {A1149DF7-AF08-4749-9190-44B8FE557BDA}
+		{AED06D5D-EC43-476B-B44F-0F150093498B} = {A1149DF7-AF08-4749-9190-44B8FE557BDA}
 	EndGlobalSection
 EndGlobal
