@@ -1,5 +1,5 @@
-using Application.Candidates.Queries.SearchCandidates;
 using Application.Common.Exceptions;
+using Application.Common.Normalization;
 using Application.Interfaces;
 using Domain.Entities;
 using MediatR;
@@ -50,7 +50,7 @@ public sealed class RegisterHandler : IRequestHandler<RegisterCommand, RegisterR
             DateOfBirth = dob,
             Gender = string.IsNullOrWhiteSpace(request.Gender) ? null : request.Gender.Trim(),
             Location = string.IsNullOrWhiteSpace(request.Location) ? null : request.Location.Trim(),
-            Education = EducationFilterParser.NormalizeSingle(request.Education),
+            Education = EducationNormalizer.NormalizeSingle(request.Education),
             CreatedAt = DateTime.UtcNow,
             LastLoginAt = null
         };

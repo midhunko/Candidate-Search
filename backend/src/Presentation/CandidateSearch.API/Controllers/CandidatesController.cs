@@ -38,10 +38,9 @@ public sealed class CandidatesController : ControllerBase
         [FromQuery] string? sortOrder = null,
         CancellationToken cancellationToken = default)
     {
-        // Support both comma-separated (?education=BTech,MTech) and repeated (?education=BTech&education=MTech) params.
-        var rawEducation = string.IsNullOrWhiteSpace(education)
-            ? Request.Query["education"].ToString()
-            : Request.Query["education"].ToString();
+        // Read Request.Query directly so both comma-separated (?education=BTech,MTech)
+        // and repeated (?education=BTech&education=MTech) parameters are preserved.
+        var rawEducation = Request.Query["education"].ToString();
 
         var query = new SearchCandidatesQuery(
             Page: page,

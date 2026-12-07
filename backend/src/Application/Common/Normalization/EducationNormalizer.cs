@@ -1,10 +1,10 @@
-namespace Application.Candidates.Queries.SearchCandidates;
+namespace Application.Common.Normalization;
 
 /// <summary>
-/// Parses and normalizes comma-separated education query values (e.g. "BTech,MTech,MBA")
-/// so both dotted ("B.Tech") and undotted ("BTech") inputs map consistently to stored DB values.
+/// Normalizes education labels (e.g. "BTech" -> "B.Tech") and parses comma-separated
+/// query strings into distinct values for single-query SQL IN / ANY(...) filtering.
 /// </summary>
-public static class EducationFilterParser
+public static class EducationNormalizer
 {
     private static readonly Dictionary<string, string> NormalizationMap = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -32,10 +32,9 @@ public static class EducationFilterParser
     }
 
     /// <summary>
-    /// Splits a comma-separated education string into distinct, normalized values
-    /// ready for a single SQL IN / ANY(...) query.
+    /// Splits a comma-separated education string into distinct, normalized values.
     /// </summary>
-    public static IReadOnlyList<string> Parse(string? rawEducation)
+    public static IReadOnlyList<string> ParseList(string? rawEducation)
     {
         if (string.IsNullOrWhiteSpace(rawEducation))
         {

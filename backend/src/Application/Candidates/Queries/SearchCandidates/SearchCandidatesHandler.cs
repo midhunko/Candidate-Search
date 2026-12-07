@@ -1,4 +1,5 @@
 using Application.Common.Models;
+using Application.Common.Normalization;
 using Application.Interfaces;
 using Domain.Entities;
 using MediatR;
@@ -34,7 +35,10 @@ public sealed class SearchCandidatesHandler
             query = query.Where(c => c.Id != currentCandidateId);
         }
 
-        query = ApplyFilters(query, request);
+        // Compute today's UTC date once so filter boundaries and age projection stay consistent.
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        query = ApplyFilters(query, request, today);
         query = ApplySorting(query, request.SortBy, request.SortOrder);
 
         var totalCount = await query.CountAsync(cancellationToken);
@@ -55,7 +59,6 @@ public sealed class SearchCandidatesHandler
             })
             .ToListAsync(cancellationToken);
 
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var items = pageRows
             .Select(row => new CandidateDto(
                 row.Id,
@@ -79,10 +82,9 @@ public sealed class SearchCandidatesHandler
 
     private static IQueryable<Candidate> ApplyFilters(
         IQueryable<Candidate> query,
-        SearchCandidatesQuery request)
+        SearchCandidatesQuery request,
+        DateOnly today)
     {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-
         // Use DateOnly boundary comparisons instead of computing age per row so PostgreSQL can use indexes.
         if (request.MinAge.HasValue)
         {
@@ -110,7 +112,7 @@ public sealed class SearchCandidatesHandler
         }
 
         // Single SQL IN / ANY(...) check for multi-select education values.
-        var educations = EducationFilterParser.Parse(request.Education);
+        var educations = EducationNormalizer.ParseList(request.Education);
         if (educations.Count > 0)
         {
             query = query.Where(c => c.Education != null && educations.Contains(c.Education));

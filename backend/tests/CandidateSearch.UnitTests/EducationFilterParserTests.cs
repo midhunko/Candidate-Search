@@ -1,22 +1,22 @@
-using Application.Candidates.Queries.SearchCandidates;
+using Application.Common.Normalization;
 using FluentAssertions;
 
 namespace CandidateSearch.UnitTests;
 
-public sealed class EducationFilterParserTests
+public sealed class EducationNormalizerTests
 {
     [Fact]
-    public void Parse_NormalizesCommaSeparatedAndDeduplicates()
+    public void ParseList_NormalizesCommaSeparatedAndDeduplicates()
     {
-        var result = EducationFilterParser.Parse("BTech, MTech, MBA, b.tech,  ");
+        var result = EducationNormalizer.ParseList("BTech, MTech, MBA, b.tech,  ");
 
         result.Should().Equal("B.Tech", "M.Tech", "MBA");
     }
 
     [Fact]
-    public void Parse_ReturnsEmptyList_WhenInputIsNullOrWhitespace()
+    public void ParseList_ReturnsEmptyList_WhenInputIsNullOrWhitespace()
     {
-        EducationFilterParser.Parse(null).Should().BeEmpty();
-        EducationFilterParser.Parse("   ").Should().BeEmpty();
+        EducationNormalizer.ParseList(null).Should().BeEmpty();
+        EducationNormalizer.ParseList("   ").Should().BeEmpty();
     }
 }
