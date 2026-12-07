@@ -1,0 +1,6 @@
+@CandidateSearch.API_HostAddress = http://localhost:5151
+
+GET {{CandidateSearch.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
