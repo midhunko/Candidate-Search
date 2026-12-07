@@ -15,7 +15,8 @@ candidate-search/
 │   │   └── Presentation/
 │   │       └── CandidateSearch.API/
 │   └── tests/
-│       └── CandidateSearch.UnitTests/
+│       ├── CandidateSearch.UnitTests/
+│       └── CandidateSearch.IntegrationTests/
 ├── frontend/                    # React + TypeScript + Vite + RTK Query + Material UI
 ├── docker-compose.yml           # Optional PostgreSQL 16 container setup
 ├── .env.example
@@ -120,7 +121,10 @@ dotnet run --project src/Presentation/CandidateSearch.API
 
 ### 2. Run Backend Tests
 
+`dotnet test` executes both the **unit test suite** (11 tests) and the **PostgreSQL `WebApplicationFactory` integration suite** (10 tests against `candidate_search_test` on `localhost:5432`):
+
 ```bash
+createdb -h localhost -p 5432 -U postgres candidate_search_test
 cd backend
 dotnet test
 ```
@@ -147,7 +151,7 @@ npm run dev
    - `minAge` and `maxAge` filters translate to SARGable `date_of_birth` range comparisons in PostgreSQL (`date_of_birth <= today - minAge years` and `date_of_birth > today - (maxAge + 1) years`) so PostgreSQL indexes remain usable.
 3. **Education Multi-Select Normalization (`Task 5`):**
    - The brief shows both `?education=BTech,MTech,MBA` (no dots) and `'B.Tech'`, `'M.Tech'` (with dots).
-   - `EducationFilterParser` normalizes both variants (case-insensitively) and supports both comma-separated (`?education=BTech,MBA`) and repeated query parameters (`?education=BTech&education=MBA`).
+   - `EducationNormalizer` normalizes both variants (case-insensitively) and supports both comma-separated (`?education=BTech,MBA`) and repeated query parameters (`?education=BTech&education=MBA`).
    - Filtering uses `educations.Contains(c.Education)` inside the EF Core `IQueryable`, compiling to a single PostgreSQL `= ANY (@educations)` / `IN (...)` query.
 4. **Inclusive Date Range Upper Bounds & `NULL` `last_login_at` (`Tasks 6 & 7`):**
    - `createdTo` and `lastLoginTo` use an exclusive next-day UTC boundary (`< toDate.AddDays(1) 00:00:00Z`) so profiles created or logged in at any time on the end date are included.
@@ -163,9 +167,9 @@ npm run dev
 
 ## Time Spent & Next Steps
 
-- **Time spent:** ~3.5 hours end-to-end (including local environment setup, Clean Architecture backend, PostgreSQL migrations & seeding, unit tests, and React + TypeScript + RTK Query + MUI frontend).
+- **Time spent:** ~4.5 hours end-to-end (local environment setup, Clean Architecture backend, PostgreSQL migrations & edge-case seeding, unit + `WebApplicationFactory` PostgreSQL integration tests, React + TypeScript + RTK Query + MUI frontend, code review fixes, and browser QA).
 - **What I would do next with more time:**
   - Add refresh-token rotation backed by a `refresh_tokens` table alongside short-lived JWT access tokens.
-  - Add PostgreSQL integration tests using `WebApplicationFactory` + Testcontainers to verify full HTTP + PostgreSQL round-trips in CI.
+  - Add Testcontainers for ephemeral PostgreSQL containers in CI pipelines.
   - Add a "My Profile" edit screen (`PUT /api/candidates/me`) so newly registered minimal accounts can complete their profile after signing in.
   - Containerize the API in `Dockerfile` and wire it into `docker-compose.yml` for single-command full-stack startup.
