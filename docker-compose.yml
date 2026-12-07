@@ -17,28 +17,5 @@ services:
       timeout: 5s
       retries: 10
 
-  # Optional: start both PostgreSQL and the API together with:
-  # docker compose --profile fullstack up -d --build
-  api:
-    profiles: ["fullstack"]
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: candidate-search-api
-    depends_on:
-      postgres:
-        condition: service_healthy
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-candidate_search};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
-      Jwt__Issuer: ${Jwt__Issuer:-CandidateSearch.API}
-      Jwt__Audience: ${Jwt__Audience:-CandidateSearch.Client}
-      Jwt__SigningKey: ${Jwt__SigningKey:-docker-dev-signing-key-replace-in-production-32chars}
-      Jwt__ExpiresInSeconds: ${Jwt__ExpiresInSeconds:-3600}
-      SeedData__Enabled: "true"
-      Cors__AllowedOrigins__0: http://localhost:5173
-    ports:
-      - "5151:5151"
-
 volumes:
   postgres_data:

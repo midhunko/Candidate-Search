@@ -4,39 +4,28 @@ Full-stack Candidate Search application built with **ASP.NET Core 8 Web API** (C
 
 ## Quick Start (After `git clone`)
 
-### Option 1: Guided One-Command Setup (Recommended)
-
-1. **Run the bootstrap script** (creates local config files with a random JWT key and restores .NET + npm dependencies):
-   - **Windows (PowerShell):**
-     ```powershell
-     .\setup.ps1
-     ```
-   - **macOS / Linux:**
-     ```bash
-     chmod +x setup.sh && ./setup.sh
-     ```
+1. **Create local config files** (already gitignored):
+   - **Backend:** Copy `backend/src/Presentation/CandidateSearch.API/appsettings.Development.json.example` to `appsettings.Development.json` and set `Jwt:SigningKey` (any 32+ character string) and your PostgreSQL `DefaultConnection`.
+   - **Frontend:** Copy `frontend/.env.example` to `frontend/.env` (`VITE_API_BASE_URL=http://localhost:5151`).
 2. **Start PostgreSQL 16:**
-   ```bash
-   docker compose up -d
-   ```
-   *(Or use a local PostgreSQL 16 instance on `localhost:5432` and create database `candidate_search`.)*
+   - Local PostgreSQL 16 on `localhost:5432` with database `candidate_search` (`createdb -h localhost -p 5432 -U postgres candidate_search`), **or** via Docker:
+     ```bash
+     docker compose up -d
+     ```
 3. **Run Backend & Frontend (two terminals):**
    ```bash
    # Terminal 1 — auto-applies EF Core migrations and seeds 35 candidates in Development
-   cd backend && dotnet run --project src/Presentation/CandidateSearch.API
+   cd backend
+   dotnet restore
+   dotnet run --project src/Presentation/CandidateSearch.API
    ```
    ```bash
    # Terminal 2
-   cd frontend && npm run dev
+   cd frontend
+   npm install
+   npm run dev
    ```
 4. Open **http://localhost:5173** and sign in with `tester@example.com` / `Password@123` (or `demo@example.com` / `Password@123`).
-
-### Option 2: Docker Compose Full-Stack (PostgreSQL + API)
-
-```bash
-docker compose --profile fullstack up -d --build
-cd frontend && npm ci && npm run dev
-```
 
 ---
 
@@ -77,7 +66,7 @@ Committed `backend/src/Presentation/CandidateSearch.API/appsettings.json` contai
 
 ### 1. Backend Configuration
 
-Copy `backend/src/Presentation/CandidateSearch.API/appsettings.Development.json.example` to `appsettings.Development.json` (already gitignored, or run `.\setup.ps1` / `./setup.sh` to generate it automatically):
+Copy `backend/src/Presentation/CandidateSearch.API/appsettings.Development.json.example` to `appsettings.Development.json` (already gitignored):
 
 ```json
 {
