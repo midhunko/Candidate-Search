@@ -21,6 +21,7 @@ appsettings.Local.json
 node_modules/
 dist/
 dist-ssr/
+*.tsbuildinfo
 *.local
 .env
 .env.local
