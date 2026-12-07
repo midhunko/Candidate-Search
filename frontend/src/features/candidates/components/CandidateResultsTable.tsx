@@ -98,12 +98,19 @@ export function CandidateResultsTable({
           {isLoading ? 'Loading candidates...' : `${totalCount} candidate${totalCount === 1 ? '' : 's'} found`}
         </Typography>
 
-        <Stack direction="row" spacing={1.5} alignItems="center">
+        <Stack
+          direction="row"
+          spacing={1.5}
+          alignItems="center"
+          flexWrap="wrap"
+          useFlexGap
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
+        >
           <TextField
             select
             label="Sort By"
             size="small"
-            sx={{ minWidth: 150 }}
+            sx={{ minWidth: { xs: 'calc(50% - 6px)', sm: 150 } }}
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as SortByField, sortOrder)}
           >
@@ -118,7 +125,7 @@ export function CandidateResultsTable({
             select
             label="Order"
             size="small"
-            sx={{ minWidth: 120 }}
+            sx={{ minWidth: { xs: 'calc(50% - 6px)', sm: 120 } }}
             value={sortOrder}
             onChange={(e) => onSortChange(sortBy, e.target.value as SortOrder)}
           >

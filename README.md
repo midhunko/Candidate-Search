@@ -94,12 +94,15 @@ dotnet ef database update --project src/Persistence --startup-project src/Presen
 
 ### Seed Data
 
-When `"SeedData:Enabled": true` in `appsettings.Development.json`, starting the API in `Development` automatically migrates and seeds **140 realistic candidate profiles** if the `candidates` table is empty.
+When `"SeedData:Enabled": true` in `appsettings.Development.json`, starting the API in `Development` automatically migrates and seeds **35 deterministic candidate profiles** if the `candidates` table is empty.
 
-- **Demo login credentials:**
+- **Primary QA / Test account (ID `1`):**
+  - Email: `tester@example.com`
+  - Password: `Password@123`
+- **Secondary Demo account:**
   - Email: `demo@example.com`
   - Password: `Password@123`
-- All seeded accounts share the password `Password@123` and include a mix of ages, genders, locations, educations (`B.Tech`, `M.Tech`, `MBA`, `MCA`, `PhD`), creation dates, and both populated and `NULL` `last_login_at` timestamps.
+- All seeded accounts share the password `Password@123` and include boundary ages (`24`, `25`, `32`, `33`), boundary `created_at` timestamps (`2026-09-01` and `2026-09-22 23:59:59 UTC`), three explicit `NULL` `last_login_at` records, and mixed degrees (`B.Tech`, `M.Tech`, `MBA`, `MCA`, `PhD`) across `Kochi`, `Bengaluru`, `Chennai`, `Mumbai`, `Hyderabad`, and `Pune`.
 
 ---
 

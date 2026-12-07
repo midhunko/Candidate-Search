@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  Alert,
   Box,
   Button,
   Checkbox,
@@ -33,9 +34,11 @@ export function CandidateFilters({
 }: CandidateFiltersProps) {
   // Keep draft inputs local so users can adjust multiple fields before clicking Search.
   const [draft, setDraft] = useState<CandidateFilterValues>(appliedFilters);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
     setDraft(appliedFilters);
+    setValidationError(null);
   }, [appliedFilters]);
 
   const handleEducationToggle = (education: string) => {
@@ -52,15 +55,40 @@ export function CandidateFilters({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+
+    const minAge = draft.minAge.trim() ? Number(draft.minAge) : null;
+    const maxAge = draft.maxAge.trim() ? Number(draft.maxAge) : null;
+    if (minAge !== null && maxAge !== null && minAge > maxAge) {
+      setValidationError('Min Age cannot be greater than Max Age.');
+      return;
+    }
+
+    if (draft.createdFrom && draft.createdTo && draft.createdFrom > draft.createdTo) {
+      setValidationError('Created From date cannot be after Created To date.');
+      return;
+    }
+
+    if (draft.lastLoginFrom && draft.lastLoginTo && draft.lastLoginFrom > draft.lastLoginTo) {
+      setValidationError('Last Login From date cannot be after Last Login To date.');
+      return;
+    }
+
+    setValidationError(null);
     onSearch(draft);
   };
 
   return (
-    <Paper sx={{ p: 2.5, mb: 3 }} elevation={1}>
+    <Paper sx={{ p: { xs: 2, sm: 2.5 }, mb: 3 }} elevation={1}>
       <Box component="form" onSubmit={handleSubmit}>
         <Typography variant="subtitle1" fontWeight={600} gutterBottom>
           Filter Candidates
         </Typography>
+
+        {validationError && (
+          <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setValidationError(null)}>
+            {validationError}
+          </Alert>
+        )}
 
         <Grid container spacing={2} alignItems="flex-start">
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
